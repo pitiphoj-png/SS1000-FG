@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>ระบบสินค้าสำเร็จรูป</title>
+
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy-900: #0a1628;
+      --navy-800: #0d1f3c;
+      --navy-700: #0f2952;
+      --blue-600: #1a4a8a;
+      --blue-500: #1e5cb3;
+      --blue-400: #2d7dd2;
+      --blue-300: #4a9fe8;
+      --blue-200: #7ac0f5;
+      --blue-100: #c8e6ff;
+      --accent: #00d4ff;
+      --accent-soft: rgba(0, 212, 255, 0.15);
+      --success: #00e5a0;
+      --success-bg: rgba(0, 229, 160, 0.12);
+      --danger: #ff4d6d;
+      --danger-bg: rgba(255, 77, 109, 0.12);
+      --warning: #ffb347;
+      --surface: rgba(255,255,255,0.06);
+      --surface-hover: rgba(255,255,255,0.1);
+      --border: rgba(255,255,255,0.12);
+      --border-strong: rgba(74,159,232,0.4);
+      --text-primary: #e8f4ff;
+      --text-secondary: #9dc5e8;
+      --text-muted: #5a85b0;
+      --shadow-blue: 0 4px 24px rgba(29,92,179,0.35);
+      --shadow-glow: 0 0 30px rgba(0,212,255,0.2);
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: var(--navy-900);
+      margin: 0;
+      padding: 0;
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(29,92,179,0.4) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(0,212,255,0.15) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 40% at 60% 30%, rgba(15,41,82,0.8) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(74,159,232,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(74,159,232,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-800) 0%, var(--blue-600) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-blue);
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+    }
+
+    .header-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--blue-300) 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(0,212,255,0.4);
+    }
+
+    .header-text h1 {
+      font-family: 'Prompt', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--text-primary);
+      letter-spacing: 0.3px;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .header-badge {
+      margin-left: auto;
+      background: var(--accent-soft);
+      border: 1px solid rgba(0,212,255,0.3);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 20px 16px;
+    }
+
+    .tabs-wrapper {
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(10,22,40,0.6);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 5px;
+      backdrop-filter: blur(10px);
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 11px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: 'Sarabun', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--blue-500) 0%, var(--blue-400) 100%);
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(30,92,179,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(13,31,60,0.8) 0%, rgba(10,22,40,0.9) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-blue);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-section-title {
+      font-family: 'Prompt', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, rgba(0,212,255,0.3), transparent);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .row { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 11px 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: 'Sarabun', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      -webkit-appearance: none;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239dc5e8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    select:focus, input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--blue-300);
+      box-shadow: 0 0 0 3px rgba(74,159,232,0.15);
+      background: rgba(74,159,232,0.08);
+    }
+
+    select option {
+      background: var(--navy-800);
+      color: var(--text-primary);
+    }
+
+    .location-box {
+      padding: 11px 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--text-secondary);
+      min-height: 44px;
+      transition: all 0.3s;
+      word-break: break-all;
+    }
+
+    .location-box.has-value {
+      background: rgba(0,212,255,0.07);
+      border-color: rgba(0,212,255,0.5);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .scan-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 18px;
+      cursor: pointer;
+      font-family: 'Sarabun', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      transition: all 0.2s;
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-scan {
+      background: linear-gradient(135deg, var(--blue-500), var(--blue-400));
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(30,92,179,0.4);
+      padding: 11px 16px;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #00a67e, var(--success));
+      color: var(--navy-900);
+      box-shadow: 0 3px 12px rgba(0,229,160,0.3);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #c0182f, var(--danger));
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(255,77,109,0.3);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-search {
+      background: linear-gradient(135deg, var(--blue-600), var(--blue-400));
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(30,92,179,0.35);
+    }
+
+    .btn-show-all {
+      background: rgba(0,212,255,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(0,212,255,0.25);
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .action-bar .btn {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-top: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 420px;
+    }
+
+    thead tr {
+      background: linear-gradient(135deg, rgba(29,92,179,0.5), rgba(15,41,82,0.8));
+    }
+
+    th {
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-top: 1px solid rgba(255,255,255,0.05);
+      transition: background 0.15s;
+    }
+
+    td {
+      padding: 11px 14px;
+      font-size: 14px;
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    td input[type="number"] {
+      max-width: 90px;
+      padding: 7px 10px;
+      text-align: center;
+    }
+
+    td input[type="text"] {
+      min-width: 130px;
+      padding: 7px 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 32px 16px;
+      font-size: 13px;
+    }
+
+    .empty-state .empty-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    .stock-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .stock-ok { background: rgba(0,229,160,0.15); color: var(--success); }
+    .stock-low { background: rgba(255,179,71,0.15); color: var(--warning); }
+    .stock-empty { background: rgba(255,77,109,0.15); color: var(--danger); }
+
+    .msg {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 14px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .msg.success {
+      display: flex;
+      background: var(--success-bg);
+      border: 1px solid rgba(0,229,160,0.3);
+      color: var(--success);
+    }
+
+    .msg.error {
+      display: flex;
+      background: var(--danger-bg);
+      border: 1px solid rgba(255,77,109,0.3);
+      color: var(--danger);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5,12,25,0.85);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-content {
+      background: linear-gradient(145deg, var(--navy-800), var(--navy-700));
+      border: 1px solid var(--border-strong);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), var(--shadow-glow);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-family: 'Prompt', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    #reader {
+      width: 100%;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .hidden { display: none !important; }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .search-row .field {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 6px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 14px 12px; }
+      .card { padding: 16px; }
+      th, td { padding: 9px 10px; font-size: 13px; }
+      .tab-btn { font-size: 13px; padding: 10px 8px; }
+      .tab-btn .tab-label { display: none; }
+      .tab-btn .tab-icon { font-size: 20px; }
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(74,159,232,0.3); border-radius: 10px; }
+  </style>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-icon">📦</div>
+      <div class="header-text">
+        <h1>ระบบสินค้าสำเร็จรูป</h1>
+        <p>Finished Goods Management</p>
+      </div>
+      <div class="header-badge">🟢 ออนไลน์</div>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <div class="tabs-wrapper">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('inbound', event)">
+          <span class="tab-icon">📥</span>
+          <span class="tab-label">รับเข้า</span>
+        </button>
+        <button class="tab-btn" onclick="showTab('outbound', event)">
+          <span class="tab-icon">📤</span>
+          <span class="tab-label">เบิกออก</span>
+        </button>
+        <button class="tab-btn" onclick="showTab('stock', event)">
+          <span class="tab-icon">📊</span>
+          <span class="tab-label">Stock</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="tab-inbound" class="tab-content">
+      <div class="card">
+        <div class="card-section-title">📋 ข้อมูลผู้บันทึก & ชั้นวาง</div>
+
+        <div class="row">
+          <div class="field">
+            <label>👤 ผู้บันทึก</label>
+            <select id="inboundUser">
+              <option value="">-- กำลังโหลด --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>📍 ชั้นจัดเก็บ</label>
+            <div class="scan-row" style="align-items:stretch;">
+              <div style="flex:1;">
+                <div id="inboundLocation" class="location-box">กรุณาสแกน QR Code</div>
+              </div>
+              <button class="btn btn-scan" onclick="openScanner('inbound')" style="height:44px;">
+                <span>📷</span> สแกน
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="card-section-title">📦 รายการสินค้า</div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รายการสินค้า</th>
+                <th>คงเหลือ</th>
+                <th>รับเข้า</th>
+              </tr>
+            </thead>
+            <tbody id="inboundTableBody">
+              <tr><td colspan="3"><div class="empty-state"><div class="empty-icon">📷</div>กรุณาสแกน QR Code ชั้นจัดเก็บ</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn btn-success" onclick="saveInbound()">✅ บันทึกรับเข้า</button>
+          <button class="btn btn-secondary" onclick="resetInbound()">🔄 ล้างข้อมูล</button>
+        </div>
+
+        <div id="inboundMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <div id="tab-outbound" class="tab-content hidden">
+      <div class="card">
+        <div class="card-section-title">📋 ข้อมูลผู้บันทึก & ชั้นวาง</div>
+
+        <div class="row">
+          <div class="field">
+            <label>👤 ผู้บันทึก</label>
+            <select id="outboundUser">
+              <option value="">-- กำลังโหลด --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>📍 ชั้นจัดเก็บ</label>
+            <div class="scan-row" style="align-items:stretch;">
+              <div style="flex:1;">
+                <div id="outboundLocation" class="location-box">กรุณาสแกน QR Code</div>
+              </div>
+              <button class="btn btn-scan" onclick="openScanner('outbound')" style="height:44px;">
+                <span>📷</span> สแกน
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="card-section-title">📦 รายการสินค้า</div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รายการสินค้า</th>
+                <th>คงเหลือ</th>
+                <th>เบิก</th>
+                <th>เลขที่สัญญา</th>
+              </tr>
+            </thead>
+            <tbody id="outboundTableBody">
+              <tr><td colspan="4"><div class="empty-state"><div class="empty-icon">📷</div>กรุณาสแกน QR Code ชั้นจัดเก็บ</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn btn-danger" onclick="saveOutbound()">🚚 บันทึกเบิกออก</button>
+          <button class="btn btn-secondary" onclick="resetOutbound()">🔄 ล้างข้อมูล</button>
+        </div>
+
+        <div id="outboundMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <div id="tab-stock" class="tab-content hidden">
+      <div class="card">
+        <div class="card-section-title">🔍 ค้นหาสินค้า</div>
+
+        <div class="search-row">
+          <div class="field">
+            <label>ชื่อสินค้า</label>
+            <input type="text" id="stockKeyword" list="stockList" placeholder="พิมพ์ชื่อสินค้าที่ต้องการค้นหา...">
+            <datalist id="stockList"></datalist>
+          </div>
+          <button class="btn btn-search" onclick="searchStock()" style="margin-bottom:0;height:44px;">🔍 ค้นหา</button>
+          <button class="btn btn-show-all" onclick="loadAllStock()" style="height:44px;">📋 ทั้งหมด</button>
+        </div>
+
+        <div class="divider"></div>
+        <div class="card-section-title" id="stockCountLabel">📊 รายการสินค้าทั้งหมด</div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ชั้นจัดเก็บ</th>
+                <th>รายการสินค้า</th>
+                <th>SS</th>
+                <th>คงเหลือ</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody">
+              <tr><td colspan="4"><div class="empty-state"><span class="loading-spinner"></span>กำลังโหลดข้อมูล...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="scannerModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">📷 สแกน QR Code</div>
+        <div class="modal-sub">นำกล้องส่องไปยัง QR Code ชั้นจัดเก็บ</div>
+      </div>
+      <button class="btn btn-secondary" onclick="closeScanner()" style="padding:8px 14px;font-size:13px;">✕ ปิด</button>
+    </div>
+    <div id="reader"></div>
+  </div>
+</div>
+
+<script>
+  // ใส่ URL Web App ของ Apps Script ตรงนี้
+  const API_URL = 'https://script.google.com/macros/s/AKfycbziI_IWoJmrzy87M7cBz9hursK4VyXMIdB8o6DyQfoLsydmWV2G2WPVb9hXRrb7DfZq/exec';
+
+  let currentScanTarget = '';
+  let html5QrCode = null;
+
+  document.addEventListener('DOMContentLoaded', function () {
+    loadInitialData();
+  });
+
+  function apiCall(action, params = {}) {
+    return new Promise((resolve, reject) => {
+      const callbackName = 'jsonp_callback_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+
+      const query = new URLSearchParams({
+        action,
+        callback: callbackName,
+        ...params
+      });
+
+      const script = document.createElement('script');
+      const url = `${API_URL}?${query.toString()}`;
+
+      let cleaned = false;
+
+      function cleanup() {
+        if (cleaned) return;
+        cleaned = true;
+        if (script.parentNode) script.parentNode.removeChild(script);
+        try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+      }
+
+      window[callbackName] = function (data) {
+        cleanup();
+        resolve(data);
+      };
+
+      script.onerror = function () {
+        cleanup();
+        reject(new Error('เชื่อมต่อ API ไม่สำเร็จ'));
+      };
+
+      script.src = url;
+      document.body.appendChild(script);
+
+      setTimeout(() => {
+        if (!cleaned) {
+          cleanup();
+          reject(new Error('หมดเวลารอข้อมูลจากเซิร์ฟเวอร์'));
+        }
+      }, 20000);
+    });
+  }
+
+  async function loadInitialData() {
+    try {
+      const res = await apiCall('getInitialData');
+      if (!res.success) throw new Error(res.message || 'โหลดข้อมูลไม่สำเร็จ');
+
+      renderUserDropdowns(res.users || []);
+      renderStockDatalist(res.productNames || []);
+      renderStockTable(res.stock || []);
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  function renderUserDropdowns(users) {
+    const html = ['<option value="">-- เลือกผู้บันทึก --</option>']
+      .concat(users.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`))
+      .join('');
+
+    document.getElementById('inboundUser').innerHTML = html;
+    document.getElementById('outboundUser').innerHTML = html;
+  }
+
+  function renderStockDatalist(items) {
+    document.getElementById('stockList').innerHTML =
+      items.map(i => `<option value="${escapeHtml(i)}"></option>`).join('');
+  }
+
+  function showTab(tabName, event) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.remove('hidden');
+    if (event) event.currentTarget.classList.add('active');
+    if (tabName === 'stock') loadAllStock();
+  }
+
+  function openScanner(target) {
+    currentScanTarget = target;
+    document.getElementById('scannerModal').classList.add('open');
+
+    html5QrCode = new Html5Qrcode("reader");
+    Html5Qrcode.getCameras().then(cameras => {
+      if (cameras && cameras.length) {
+        html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 240, height: 240 } },
+          qrCodeMessage => {
+            setLocation(qrCodeMessage);
+            closeScanner();
+          },
+          () => {}
+        );
+      } else {
+        alert('ไม่พบกล้อง');
+      }
+    }).catch(err => {
+      alert('เปิดกล้องไม่ได้: ' + err);
+    });
+  }
+
+  function closeScanner() {
+    document.getElementById('scannerModal').classList.remove('open');
+    if (html5QrCode) {
+      html5QrCode.stop().then(() => {
+        html5QrCode.clear();
+        html5QrCode = null;
+      }).catch(() => { html5QrCode = null; });
+    }
+  }
+
+  function setLocation(location) {
+    const loc = String(location || '').trim();
+    if (!loc) return;
+
+    if (currentScanTarget === 'inbound') {
+      const el = document.getElementById('inboundLocation');
+      el.textContent = loc;
+      el.classList.add('has-value');
+      loadProductsByLocation('inbound', loc);
+    } else if (currentScanTarget === 'outbound') {
+      const el = document.getElementById('outboundLocation');
+      el.textContent = loc;
+      el.classList.add('has-value');
+      loadProductsByLocation('outbound', loc);
+    }
+  }
+
+  async function loadProductsByLocation(type, location) {
+    const tbodyId = type === 'inbound' ? 'inboundTableBody' : 'outboundTableBody';
+    const cols = type === 'inbound' ? 3 : 4;
+
+    document.getElementById(tbodyId).innerHTML =
+      `<tr><td colspan="${cols}"><div class="empty-state"><span class="loading-spinner"></span>กำลังโหลดข้อมูล...</div></td></tr>`;
+
+    try {
+      const res = await apiCall('getProductsByLocation', { location });
+      if (!res.success) throw new Error(res.message || 'โหลดข้อมูลไม่สำเร็จ');
+
+      if (type === 'inbound') renderInboundTable(res.data || []);
+      else renderOutboundTable(res.data || []);
+    } catch (err) {
+      document.getElementById(tbodyId).innerHTML =
+        `<tr><td colspan="${cols}"><div class="empty-state"><div class="empty-icon">❌</div>${escapeHtml(err.message)}</div></td></tr>`;
+    }
+  }
+
+  function renderInboundTable(rows) {
+    const tbody = document.getElementById('inboundTableBody');
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="3"><div class="empty-state"><div class="empty-icon">🔍</div>ไม่พบสินค้าในชั้นจัดเก็บนี้</div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td>${escapeHtml(r.item)}</td>
+        <td><span class="stock-badge ${getStockClass(r.remain, r.ss)}">${escapeHtml(String(r.remain))}</span></td>
+        <td><input type="number" min="0" step="1" class="inboundQty" data-item="${escapeAttr(r.item)}" data-remain="${escapeAttr(r.remain)}" placeholder="0"></td>
+      </tr>
+    `).join('');
+  }
+
+  function renderOutboundTable(rows) {
+    const tbody = document.getElementById('outboundTableBody');
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">🔍</div>ไม่พบสินค้าในชั้นจัดเก็บนี้</div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td>${escapeHtml(r.item)}</td>
+        <td><span class="stock-badge ${getStockClass(r.remain, r.ss)}">${escapeHtml(String(r.remain))}</span></td>
+        <td><input type="number" min="0" step="1" class="outboundQty" data-item="${escapeAttr(r.item)}" data-remain="${escapeAttr(r.remain)}" placeholder="0"></td>
+        <td><input type="text" class="outboundContract" data-item="${escapeAttr(r.item)}" placeholder="เลขที่สัญญา"></td>
+      </tr>
+    `).join('');
+  }
+
+  function getStockClass(remain, ss) {
+    const r = Number(remain) || 0;
+    const s = Number(ss) || 0;
+    if (r === 0) return 'stock-empty';
+    if (s > 0 && r <= s) return 'stock-low';
+    return 'stock-ok';
+  }
+
+  async function saveInbound() {
+    const user = document.getElementById('inboundUser').value;
+    const location = document.getElementById('inboundLocation').textContent.trim();
+
+    const items = Array.from(document.querySelectorAll('.inboundQty')).map(input => ({
+      item: input.dataset.item,
+      remain: input.dataset.remain,
+      qty: Number(input.value || 0)
+    }));
+
+    showMessage('inboundMsg', '<span class="loading-spinner"></span>กำลังบันทึก...', null);
+
+    try {
+      const res = await apiCall('saveInbound', {
+        payload: JSON.stringify({
+          user,
+          location: location === 'กรุณาสแกน QR Code' ? '' : location,
+          items
+        })
+      });
+
+      showMessage('inboundMsg', (res.success ? '✅ ' : '❌ ') + res.message, res.success);
+      if (res.success) resetInbound(false);
+    } catch (err) {
+      showMessage('inboundMsg', '❌ ' + err.message, false);
+    }
+  }
+
+  async function saveOutbound() {
+    const user = document.getElementById('outboundUser').value;
+    const location = document.getElementById('outboundLocation').textContent.trim();
+
+    const qtyInputs = Array.from(document.querySelectorAll('.outboundQty'));
+    const contractMap = {};
+    document.querySelectorAll('.outboundContract').forEach(i => {
+      contractMap[i.dataset.item] = i.value || '';
+    });
+
+    const items = qtyInputs.map(input => ({
+      item: input.dataset.item,
+      remain: input.dataset.remain,
+      qty: Number(input.value || 0),
+      contract: contractMap[input.dataset.item] || ''
+    }));
+
+    showMessage('outboundMsg', '<span class="loading-spinner"></span>กำลังบันทึก...', null);
+
+    try {
+      const res = await apiCall('saveOutbound', {
+        payload: JSON.stringify({
+          user,
+          location: location === 'กรุณาสแกน QR Code' ? '' : location,
+          items
+        })
+      });
+
+      showMessage('outboundMsg', (res.success ? '✅ ' : '❌ ') + res.message, res.success);
+      if (res.success) resetOutbound(false);
+    } catch (err) {
+      showMessage('outboundMsg', '❌ ' + err.message, false);
+    }
+  }
+
+  async function searchStock() {
+    const keyword = document.getElementById('stockKeyword').value.trim();
+    document.getElementById('stockTableBody').innerHTML =
+      `<tr><td colspan="4"><div class="empty-state"><span class="loading-spinner"></span>กำลังค้นหา...</div></td></tr>`;
+
+    try {
+      const res = await apiCall('searchStock', { keyword });
+      if (!res.success) throw new Error(res.message || 'ค้นหาไม่สำเร็จ');
+      renderStockTable(res.data || []);
+    } catch (err) {
+      document.getElementById('stockTableBody').innerHTML =
+        `<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">❌</div>${escapeHtml(err.message)}</div></td></tr>`;
+    }
+  }
+
+  async function loadAllStock() {
+    document.getElementById('stockKeyword').value = '';
+    document.getElementById('stockTableBody').innerHTML =
+      `<tr><td colspan="4"><div class="empty-state"><span class="loading-spinner"></span>กำลังโหลดข้อมูล...</div></td></tr>`;
+
+    try {
+      const res = await apiCall('searchStock', { keyword: '' });
+      if (!res.success) throw new Error(res.message || 'โหลดข้อมูลไม่สำเร็จ');
+      renderStockTable(res.data || []);
+    } catch (err) {
+      document.getElementById('stockTableBody').innerHTML =
+        `<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">❌</div>${escapeHtml(err.message)}</div></td></tr>`;
+    }
+  }
+
+  function renderStockTable(rows) {
+    const tbody = document.getElementById('stockTableBody');
+    const label = document.getElementById('stockCountLabel');
+    if (label) label.textContent = `📊 รายการสินค้าทั้งหมด (${rows.length} รายการ)`;
+
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">🔍</div>ไม่พบข้อมูลสินค้า</div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td><span style="font-size:12px;color:var(--text-secondary);">${escapeHtml(r.location)}</span></td>
+        <td><strong>${escapeHtml(r.item)}</strong></td>
+        <td><span style="color:var(--text-secondary);">${escapeHtml(String(r.ss))}</span></td>
+        <td><span class="stock-badge ${getStockClass(r.remain, r.ss)}">${escapeHtml(String(r.remain))}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  function resetInbound(clearMsg = true) {
+    document.getElementById('inboundUser').value = '';
+    const loc = document.getElementById('inboundLocation');
+    loc.textContent = 'กรุณาสแกน QR Code';
+    loc.classList.remove('has-value');
+
+    document.getElementById('inboundTableBody').innerHTML =
+      `<tr><td colspan="3"><div class="empty-state"><div class="empty-icon">📷</div>กรุณาสแกน QR Code ชั้นจัดเก็บ</div></td></tr>`;
+
+    if (clearMsg) {
+      const el = document.getElementById('inboundMsg');
+      el.className = 'msg';
+      el.innerHTML = '';
+      el.style.display = 'none';
+    }
+  }
+
+  function resetOutbound(clearMsg = true) {
+    document.getElementById('outboundUser').value = '';
+    const loc = document.getElementById('outboundLocation');
+    loc.textContent = 'กรุณาสแกน QR Code';
+    loc.classList.remove('has-value');
+
+    document.getElementById('outboundTableBody').innerHTML =
+      `<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">📷</div>กรุณาสแกน QR Code ชั้นจัดเก็บ</div></td></tr>`;
+
+    if (clearMsg) {
+      const el = document.getElementById('outboundMsg');
+      el.className = 'msg';
+      el.innerHTML = '';
+      el.style.display = 'none';
+    }
+  }
+
+  function showMessage(id, text, success) {
+    const el = document.getElementById(id);
+
+    if (success === null) {
+      el.className = 'msg';
+      el.style.display = 'flex';
+      el.innerHTML = text;
+      el.style.background = 'rgba(74,159,232,0.1)';
+      el.style.border = '1px solid rgba(74,159,232,0.3)';
+      el.style.color = 'var(--blue-200)';
+      return;
+    }
+
+    el.className = 'msg ' + (success ? 'success' : 'error');
+    el.style.display = 'flex';
+    el.style.background = '';
+    el.style.border = '';
+    el.style.color = '';
+    el.innerHTML = text;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;')
+      .replace(/'/g,'&#039;');
+  }
+
+  function escapeAttr(str) {
+    return escapeHtml(str).replace(/"/g,'&quot;');
+  }
+</script>
+</body>
+</html>
